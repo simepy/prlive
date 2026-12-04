@@ -13,3 +13,5 @@ DerivedData/
 *.xcuserstate
 .vscode/
 *.hprof
+*.jks
+*.keystore

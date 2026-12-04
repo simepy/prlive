@@ -1,0 +1,52 @@
+name: Release
+
+# Builds the signed APK and publishes a GitHub release for each pushed v* tag, or for an existing tag on demand.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to release, for example v1.0.0
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      - name: Check the version
+        run: |
+          version="${TAG#v}"
+          grep -q "versionName = \"$version\"" androidApp/build.gradle.kts \
+            || { echo "::error::versionName in androidApp/build.gradle.kts is not $version"; exit 1; }
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build the signed APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PRLIVE_KEYSTORE_BASE64 }}
+          PRLIVE_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          PRLIVE_KEYSTORE_PASSWORD: ${{ secrets.PRLIVE_KEYSTORE_PASSWORD }}
+          PRLIVE_KEY_ALIAS: ${{ secrets.PRLIVE_KEY_ALIAS }}
+          PRLIVE_KEY_PASSWORD: ${{ secrets.PRLIVE_KEY_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE_BASE64" ] || { echo "::error::The PRLIVE_KEYSTORE_BASE64 secret is missing"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$PRLIVE_KEYSTORE_FILE"
+          ./gradlew :androidApp:assembleRelease
+          rm "$PRLIVE_KEYSTORE_FILE"
+          cp androidApp/build/outputs/apk/release/androidApp-release.apk "prlive-${TAG#v}.apk"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG" --verify-tag --generate-notes "prlive-${TAG#v}.apk"

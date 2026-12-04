@@ -86,8 +86,8 @@ server/          Self-hosted server (Node.js, no dependencies)
   src/             HTTP routes, credentialed sources, cache, transit lines from Overpass
   test/            Server tests
   scripts/         Fake upstream sources, to run without credentials
-docs/            Screenshots
-.github/         CI: server tests, shared tests and Android build, iOS build
+docs/            Screenshots, release steps
+.github/         CI (server tests, shared tests and Android build, iOS build) and releases
 ```
 
 ## Build and run
@@ -114,6 +114,8 @@ Tests:
 ./gradlew :shared:testAndroidHostTest
 cd server && npm test
 ```
+
+Releases are built and published by GitHub Actions for each version tag; see [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Server
 

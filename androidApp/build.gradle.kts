@@ -3,6 +3,10 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
+// Release signing key, from the PRLIVE_KEYSTORE_* environment variables; without them, release builds are unsigned.
+fun env(name: String): String? = providers.environmentVariable(name).orNull?.takeIf { it.isNotEmpty() }
+val releaseKeystore = env("PRLIVE_KEYSTORE_FILE")
+
 android {
     namespace = "fr.prlive.android"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -23,8 +27,20 @@ android {
         generateLocaleConfig = true
     }
 
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = env("PRLIVE_KEYSTORE_PASSWORD")
+                keyAlias = env("PRLIVE_KEY_ALIAS")
+                keyPassword = env("PRLIVE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
