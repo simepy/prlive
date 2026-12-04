@@ -1,0 +1,16 @@
+{
+  "name": "prlive-server",
+  "version": "1.0.0",
+  "description": "Proxy that adds credentials to the P+R Live data sources that need them, and caches their answers.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "test": "node --test",
+    "fake-upstream": "node scripts/fake-upstream.js"
+  }
+}

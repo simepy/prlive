@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">P+R Live</string>
+    <string name="widget_name">P+R availability</string>
+    <string name="widget_description">Live free spaces in your favorite Park &amp; Ride.</string>
+    <string name="widget_empty">Open P+R Live to load car parks.</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_full">Full</string>
+    <string name="widget_no_realtime">No real-time data</string>
+    <plurals name="widget_free">
+        <item quantity="one">%d space free</item>
+        <item quantity="other">%d spaces free</item>
+    </plurals>
+    <string name="widget_closed">Closed</string>
+</resources>

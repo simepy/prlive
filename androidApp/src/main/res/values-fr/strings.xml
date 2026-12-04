@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">P+R Live</string>
+    <string name="widget_name">Disponibilité P+R</string>
+    <string name="widget_description">Places libres en direct dans vos Parcs Relais favoris.</string>
+    <string name="widget_empty">Ouvrez P+R Live pour charger les parcs.</string>
+    <string name="widget_refresh">Actualiser</string>
+    <string name="widget_full">Complet</string>
+    <string name="widget_no_realtime">Pas de temps réel</string>
+    <plurals name="widget_free">
+        <item quantity="one">%d place libre</item>
+        <item quantity="other">%d places libres</item>
+    </plurals>
+    <string name="widget_closed">Fermé</string>
+</resources>

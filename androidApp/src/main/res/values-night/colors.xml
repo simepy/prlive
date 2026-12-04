@@ -1,0 +1,6 @@
+<resources>
+    <color name="splash_background">#111318</color>
+    <color name="widget_preview_background">#1E2028</color>
+    <color name="widget_preview_text">#E3E2E9</color>
+    <color name="widget_preview_high">#81C995</color>
+</resources>

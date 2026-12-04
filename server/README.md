@@ -1,0 +1,74 @@
+# P+R Live server
+
+A small proxy for the data sources that need credentials or are too large for a phone. It adds your credentials to each request, caches every answer so all app users share one call to the data provider, and returns the data unchanged, except for Switzerland (see below). The app does the rest of the parsing.
+
+It has no dependencies: it needs Node.js 22.9 or newer, or Docker.
+
+| City | Source | Route |
+|---|---|---|
+| Lyon | data.grandlyon.com, TCL P+R real-time availability (`tcl_sytral.tclparcrelaistr`) | `/v1/lyon/parks` |
+| Madrid | EMT MobilityLabs, car-park availability | `/v1/madrid/parkings` |
+| Prague | Golemio, P+R car parks and occupancy (TSK, source `tsk-offstreet`) | `/v1/prague/parkings`, `/v1/prague/measurements` |
+| Switzerland | opentransportdata.swiss `bike-and-car-parking` file (no credentials) | `/v1/switzerland/parkings` |
+| All cities | OpenStreetMap transit lines through the Overpass API (no credentials) | `POST /v1/lines` |
+
+Switzerland's file (about 10 MB, updated every 30 minutes) lists every bike and car parking at Swiss stations. The server downloads it every 30 minutes and keeps the SBB P+Rail car parks that have an occupancy estimate, as `{"parks": [{"id", "name", "city", "lat", "lon", "capacity", "occupancy", "level"}]}` (about 75 KB).
+
+`POST /v1/lines` takes `{"parks": [{"id", "lat", "lon"}]}` (up to 600 car parks) and answers `{"parks": {"<id>": [{"route", "ref", "colour", "service", "by_night"}]}}`: the OpenStreetMap routes stopping within 650 m (metro, tram, train) or 300 m (bus) of each car park. The app filters and colors them. Overpass is queried in batches of 10 car parks, trying each URL of `OVERPASS_URLS` in turn, then again after 30 s, 1, 2, 4, 8 and 16 minutes when all fail (the public servers are often full). Answers are saved in `LINES_CACHE_FILE` (default `data/lines-cache.json`, a volume with Docker Compose), kept for a week and, if Overpass fails, served for up to two months. A first request for a city can take a minute or more; the app asks again later.
+
+`/v1/status` lists which sources are available and `/health` answers `{"status":"ok"}`. A source without credentials answers 503. When a data provider fails, the last answer is served for up to 15 minutes, then the route answers 502.
+
+## Credentials
+
+All are free. They are personal: keep them in `.env` or your host's secret settings, never in the app or in git.
+
+- **Lyon (Grand Lyon)**
+  1. Create a GrandLyon Connect account at <https://moncompte.grandlyon.com/login>.
+  2. Log out, then set a separate data-platform password at <https://data.grandlyon.com/portail/fr/mot-de-passe-oublie>.
+  3. Use that username and data-platform password as `GRANDLYON_USERNAME` and `GRANDLYON_PASSWORD`.
+
+  The real-time data is published under the Licence Mobilités.
+- **Madrid (EMT MobilityLabs)**
+  1. Register at <https://mobilitylabs.emtmadrid.es> and confirm your email. Your account email and password (`EMT_EMAIL`, `EMT_PASSWORD`) are enough: 25,000 calls a day, far more than the server needs.
+  2. For a higher quota, register the app there to get its `X-ClientId` and `passKey` (`EMT_CLIENT_ID`, `EMT_PASS_KEY`). EMT asks for the app's store link and reviews the request first.
+
+  The app shows "Powered by EMT de Madrid", as the terms require.
+- **Prague (Golemio)**
+  1. Sign up at <https://api.golemio.cz/api-keys/auth/sign-up> and confirm your email.
+  2. Generate a key in the dashboard: `GOLEMIO_API_KEY`.
+
+## Run
+
+With Docker:
+
+```bash
+cp .env.example .env    # then fill it in
+docker compose up -d
+```
+
+With Node.js (22.9 or newer), which reads `.env`:
+
+```bash
+cp .env.example .env    # then fill it in
+npm start
+```
+
+In `.env`, put values containing `#`, `$` or spaces in single quotes.
+
+The server listens on `PORT` (8080 by default). Put it behind HTTPS (for example a reverse proxy such as Caddy, or a platform that provides HTTPS), then build the app with its address; see [Server](../README.md#server) in the main README.
+
+## Test
+
+```bash
+npm test
+```
+
+To try the app without credentials, run the fake data providers and point the server at them:
+
+```bash
+node scripts/fake-upstream.js &
+GRANDLYON_URL=http://localhost:8090 GRANDLYON_USERNAME=demo GRANDLYON_PASSWORD=demo \
+EMT_URL=http://localhost:8090 EMT_CLIENT_ID=demo EMT_PASS_KEY=demo \
+GOLEMIO_URL=http://localhost:8090 GOLEMIO_API_KEY=demo \
+SBB_PARKING_URL=http://localhost:8090/sbb/bike-and-car-parking.json node src/server.js
+```

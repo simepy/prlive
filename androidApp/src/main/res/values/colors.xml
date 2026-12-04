@@ -1,0 +1,7 @@
+<resources>
+    <color name="brand_blue">#1558B0</color>
+    <color name="splash_background">#F7F9FF</color>
+    <color name="widget_preview_background">#EEF0FB</color>
+    <color name="widget_preview_text">#1A1C20</color>
+    <color name="widget_preview_high">#1E8E3E</color>
+</resources>
