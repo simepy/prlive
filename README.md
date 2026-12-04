@@ -52,7 +52,7 @@ Notes:
 
 ## Privacy
 
-The app talks directly to the public sources above, and to your own server for the sources that need credentials. Location is only used on the device to sort car parks. Nothing is collected or shared.
+The app talks directly to the public sources above, and to the [server](#server) for the sources that need credentials and the transit lines. Location is only used on the device to sort car parks. The server receives no location or personal data and keeps no IP addresses. Nothing is collected or shared.
 
 ## Tech stack
 
@@ -117,15 +117,15 @@ cd server && npm test
 
 ## Server
 
-Lyon's live counts, Madrid and Prague need credentials that must not ship inside a public app. The [server](server/README.md) keeps them: it adds them to each request, caches every answer (a minute for live counts) so all users share one call, and returns the data unchanged. It also reduces Switzerland's 10 MB file to the 75 KB the app needs, and looks up the transit lines near each car park in OpenStreetMap, once a week per city. It is a single Node.js program with no dependencies, also packaged for Docker. See [server/README.md](server/README.md) to get the free credentials and run it.
+Lyon's live counts, Madrid and Prague need credentials that must not ship inside a public app. The [server](server/README.md) keeps them: it adds them to each request, caches every answer (a minute for live counts) so all users share one call, and returns the data unchanged. It also reduces Switzerland's 10 MB file to the 75 KB the app needs, and looks up the transit lines near each car park in OpenStreetMap, once a week per city. It is a single Node.js program with no dependencies, also packaged for Docker. See [server/README.md](server/README.md) to get the free credentials and run your own.
 
-Build the app with the server's address in `local.properties`:
+The app uses the project's server, `https://prlive-server.nextmiracle.eu`, by default. To use your own, put its address in `local.properties`:
 
 ```properties
 prlive.serverUrl=https://prlive.example.com
 ```
 
-It can also be set with the `PRLIVE_SERVER_URL` environment variable, which takes precedence; an empty value builds without a server. Debug builds accept plain HTTP to a local server: `http://10.0.2.2:8080` from the Android emulator, `http://localhost:8080` from the iOS simulator.
+It can also be set with the `PRLIVE_SERVER_URL` environment variable, which takes precedence. An empty value builds without a server. Debug builds accept plain HTTP to a local server: `http://10.0.2.2:8080` from the Android emulator, `http://localhost:8080` from the iOS simulator.
 
 ## Contributing
 

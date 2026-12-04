@@ -7,15 +7,15 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
 }
 
-// Address of the self-hosted server (see server/README.md), from the PRLIVE_SERVER_URL environment variable
-// or `prlive.serverUrl` in local.properties. Empty disables the cities that need it.
+// Address of the server (see server/README.md), from the PRLIVE_SERVER_URL environment variable,
+// `prlive.serverUrl` in local.properties, or the project's server. Empty disables the cities that need it.
 val serverUrl: Provider<String> = providers.environmentVariable("PRLIVE_SERVER_URL")
     .orElse(
         providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText.map { text ->
-            Properties().apply { load(text.reader()) }.getProperty("prlive.serverUrl").orEmpty()
+            Properties().apply { load(text.reader()) }.getProperty("prlive.serverUrl")
         },
     )
-    .orElse("")
+    .orElse("https://prlive-server.nextmiracle.eu")
     .map { it.trim().trimEnd('/') }
 
 val generateServerConfig = tasks.register("generateServerConfig") {
@@ -32,9 +32,9 @@ val generateServerConfig = tasks.register("generateServerConfig") {
             """
             |package fr.prlive.shared
             |
-            |/** Generated from PRLIVE_SERVER_URL or `prlive.serverUrl` in local.properties. */
+            |/** Generated from PRLIVE_SERVER_URL, `prlive.serverUrl` in local.properties, or the project's server. */
             |internal object ServerConfig {
-            |    /** Base URL of the self-hosted server, or empty when none is configured. */
+            |    /** Base URL of the server, or empty when the build disables it. */
             |    const val URL: String = "$value"
             |}
             |""".trimMargin(),

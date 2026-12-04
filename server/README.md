@@ -55,7 +55,17 @@ npm start
 
 In `.env`, put values containing `#`, `$` or spaces in single quotes.
 
-The server listens on `PORT` (8080 by default). Put it behind HTTPS (for example a reverse proxy such as Caddy, or a platform that provides HTTPS), then build the app with its address; see [Server](../README.md#server) in the main README.
+The server listens on `PORT` (8080 by default). Put it behind HTTPS (for example a reverse proxy such as Caddy, a Cloudflare Tunnel, or a platform that provides HTTPS), then build the app with its address; see [Server](../README.md#server) in the main README.
+
+### HTTPS with a Cloudflare Tunnel
+
+A Cloudflare Tunnel gives the server an HTTPS address without opening any port or needing a public IP, for example on a machine at home. It needs a domain managed by Cloudflare, and runs `cloudflared` on the same machine as the server, whether it runs with Docker or Node.js.
+
+1. In the Cloudflare dashboard, go to **Networking** > **Tunnels** and create a tunnel. Choose the machine's system and run the commands shown: they install `cloudflared` and start it as a service with the tunnel's token (on Linux, `sudo cloudflared service install <token>`).
+2. On the tunnel's **Routes** tab, add a **Published application** route: a hostname such as `prlive.example.com`, with the service URL `http://localhost:8080`.
+3. Check `https://prlive.example.com/health`, then build the app with that address.
+
+Cloudflare cuts requests that get no answer within about two minutes. A first transit-line lookup that takes longer fails in the app, which asks again ten minutes later and gets the lines the server has saved meanwhile.
 
 ## Test
 
