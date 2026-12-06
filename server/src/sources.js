@@ -1,5 +1,7 @@
 // Calls to the data sources. Each function returns the body to serve: the raw response, except for Switzerland.
 
+import { cantonOf } from './cantons.js';
+
 export class UpstreamError extends Error {}
 
 const TIMEOUT_MS = 15_000;
@@ -11,7 +13,7 @@ async function fetchBody(fetchImpl, url, headers, timeoutMs = TIMEOUT_MS) {
 }
 
 /**
- * Keeps the SBB P+Rail car parks that have an occupancy estimate, with only the fields the app uses.
+ * Keeps the SBB P+Rail car parks that have an occupancy estimate, with only the fields the app uses and their canton.
  * The source is a GeoJSON file of about 10 MB with every bike and car parking at Swiss stations.
  */
 export function trimSbbParking(data) {
@@ -26,6 +28,7 @@ export function trimSbbParking(data) {
       id: feature.id,
       name: p.displayName,
       city: p.address?.city ?? null,
+      canton: cantonOf(p.address?.postalCode, point[0], point[1]),
       lat: point[1],
       lon: point[0],
       capacity: p.capacities?.find((capacity) => capacity.categoryType === 'STANDARD')?.total ?? null,

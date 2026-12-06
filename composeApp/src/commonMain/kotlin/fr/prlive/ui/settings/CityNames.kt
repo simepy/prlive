@@ -3,6 +3,27 @@ package fr.prlive.ui.settings
 import fr.prlive.shared.model.City
 import fr.prlive.shared.model.Country
 import fr.prlive.ui.resources.Res
+import fr.prlive.ui.resources.canton_ag
+import fr.prlive.ui.resources.canton_bl
+import fr.prlive.ui.resources.canton_be
+import fr.prlive.ui.resources.canton_fr
+import fr.prlive.ui.resources.canton_ge
+import fr.prlive.ui.resources.canton_gl
+import fr.prlive.ui.resources.canton_gr
+import fr.prlive.ui.resources.canton_ju
+import fr.prlive.ui.resources.canton_lu
+import fr.prlive.ui.resources.canton_ne
+import fr.prlive.ui.resources.canton_sh
+import fr.prlive.ui.resources.canton_sz
+import fr.prlive.ui.resources.canton_so
+import fr.prlive.ui.resources.canton_sg
+import fr.prlive.ui.resources.canton_tg
+import fr.prlive.ui.resources.canton_ti
+import fr.prlive.ui.resources.canton_ur
+import fr.prlive.ui.resources.canton_vs
+import fr.prlive.ui.resources.canton_vd
+import fr.prlive.ui.resources.canton_zg
+import fr.prlive.ui.resources.canton_zh
 import fr.prlive.ui.resources.city_amsterdam
 import fr.prlive.ui.resources.city_bordeaux
 import fr.prlive.ui.resources.city_grenoble
@@ -16,7 +37,6 @@ import fr.prlive.ui.resources.city_nantes
 import fr.prlive.ui.resources.city_prague
 import fr.prlive.ui.resources.city_rennes
 import fr.prlive.ui.resources.city_strasbourg
-import fr.prlive.ui.resources.city_switzerland
 import fr.prlive.ui.resources.country_czechia
 import fr.prlive.ui.resources.country_finland
 import fr.prlive.ui.resources.country_france
@@ -42,7 +62,27 @@ val City.nameRes: StringResource
         City.Prague -> Res.string.city_prague
         City.Rennes -> Res.string.city_rennes
         City.Strasbourg -> Res.string.city_strasbourg
-        City.Switzerland -> Res.string.city_switzerland
+        City.Aargau -> Res.string.canton_ag
+        City.BaselLandschaft -> Res.string.canton_bl
+        City.Bern -> Res.string.canton_be
+        City.Fribourg -> Res.string.canton_fr
+        City.Geneva -> Res.string.canton_ge
+        City.Glarus -> Res.string.canton_gl
+        City.Graubunden -> Res.string.canton_gr
+        City.Jura -> Res.string.canton_ju
+        City.Lucerne -> Res.string.canton_lu
+        City.Neuchatel -> Res.string.canton_ne
+        City.Schaffhausen -> Res.string.canton_sh
+        City.Schwyz -> Res.string.canton_sz
+        City.Solothurn -> Res.string.canton_so
+        City.StGallen -> Res.string.canton_sg
+        City.Thurgau -> Res.string.canton_tg
+        City.Ticino -> Res.string.canton_ti
+        City.Uri -> Res.string.canton_ur
+        City.Valais -> Res.string.canton_vs
+        City.Vaud -> Res.string.canton_vd
+        City.Zug -> Res.string.canton_zg
+        City.Zurich -> Res.string.canton_zh
     }
 
 val Country.nameRes: StringResource

@@ -27,7 +27,10 @@ internal class CityProviders(private val client: HttpClient, serverUrl: String) 
         City.Prague -> ParkProvider { prague(requireServer()) }
         City.Rennes -> ParkProvider { rennes(client) }
         City.Strasbourg -> ParkProvider { strasbourg(client) }
-        City.Switzerland -> ParkProvider { switzerland(requireServer()) }
+        City.Aargau, City.BaselLandschaft, City.Bern, City.Fribourg, City.Geneva, City.Glarus, City.Graubunden, City.Jura,
+        City.Lucerne, City.Neuchatel, City.Schaffhausen, City.Schwyz, City.Solothurn, City.StGallen, City.Thurgau,
+        City.Ticino, City.Uri, City.Valais, City.Vaud, City.Zug, City.Zurich,
+        -> ParkProvider { switzerland(requireServer(), checkNotNull(city.canton)) }
     }
 
     /** Lines near car parks, from OpenStreetMap through the server; null without a server. */

@@ -105,10 +105,10 @@ export function createFakeUpstream({ emtTokenLifetimeSeconds = 86_400 } = {}) {
         features: [
           { type: 'Feature', id: 'sbb-seebach', geometry: point(8.5447, 47.4187),
             properties: { displayName: 'Zürich Seebach', parkingFacilityType: 'PARK_AND_RAIL', capacities: capacities(14),
-              currentEstimatedOccupancy: 0.5556, currentEstimatedOccupancyLevel: 'MEDIUM', address: { city: 'Zürich' } } },
+              currentEstimatedOccupancy: 0.5556, currentEstimatedOccupancyLevel: 'MEDIUM', address: { city: 'Zürich Seebach', postalCode: '8052' } } },
           { type: 'Feature', id: 'sbb-bern-wankdorf', geometry: point(7.4643, 46.9677),
             properties: { displayName: 'Bern Wankdorf', parkingFacilityType: 'PARK_AND_RAIL', capacities: capacities(120),
-              currentEstimatedOccupancy: 0.2, currentEstimatedOccupancyLevel: 'LOW', address: { city: 'Bern' } } },
+              currentEstimatedOccupancy: 0.2, currentEstimatedOccupancyLevel: 'LOW', address: { city: 'Bern Wankdorf', postalCode: '3014 ' } } },
           { type: 'Feature', id: 'sbb-no-estimate', geometry: point(8.0, 47.0),
             properties: { displayName: 'Without estimate', parkingFacilityType: 'PARK_AND_RAIL', capacities: capacities(30),
               currentEstimatedOccupancy: null } },

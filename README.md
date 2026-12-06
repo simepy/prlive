@@ -6,14 +6,15 @@ Live free spaces in Park & Ride (P+R) car parks, for Android and iOS.
 P+R Live shows every P+R of a city with its free spaces, updated every minute from official open data. It is free, has no ads, no account and no tracking, and it is not affiliated with any transport operator.
 
 <p align="center">
-  <img src="docs/screenshots/list.png" alt="List of Lyon P+R with live free spaces" width="260">
+  <img src="docs/screenshots/list.png" alt="List of Nantes P+R with live free spaces" width="260">
   <img src="docs/screenshots/settings.png" alt="Settings with the city list" width="260">
   <img src="docs/screenshots/widgets.png" alt="Home-screen widgets" width="260">
 </p>
 
 ## Features
 
-- **14 cities and areas**: Bordeaux, Grenoble, Nantes, Rennes, Strasbourg, Amsterdam, Hamburg, Helsinki, Leipzig and Luxembourg, plus Lyon, Madrid, Prague and the SBB P+Rail stations of Switzerland with the [server](#server). The city is chosen on first launch and can be changed in Settings.
+- **13 cities and 21 Swiss cantons**: Bordeaux, Grenoble, Nantes, Rennes, Strasbourg, Amsterdam, Hamburg, Helsinki, Leipzig and Luxembourg, plus Lyon, Madrid, Prague and the SBB P+Rail stations of Switzerland, by canton, with the [server](#server). The city is chosen on first launch and can be changed in Settings.
+- **Search**: find a city or country in Settings, and a car park or town in the list.
 - **Live free spaces**, refreshed every minute and on pull-to-refresh. Closed car parks and missing sensors are shown as such.
 - **Favorites**: star a car park to pin it to the top. Favorites are kept per city.
 - **Closest first**: with location access, car parks are sorted by distance. The location never leaves the device.
@@ -41,13 +42,14 @@ Data belongs to its publishers and is used under their licences. Sources marked 
 | Luxembourg | `feed.vdl.lu/circulation/parking/feed.json` | CC BY, Ville de Luxembourg |
 | Madrid | EMT MobilityLabs car-park availability, P+R car parks only (*server*) | EMT terms, "Powered by EMT de Madrid" |
 | Prague | Golemio parking API, P+R car parks from TSK (*server*) | Golemio terms (Operátor ICT) |
-| Switzerland | opentransportdata.swiss `bike-and-car-parking` file, SBB P+Rail car parks with an occupancy estimate (*server*, which trims the 10 MB file) | opentransportdata.swiss terms |
+| Switzerland | opentransportdata.swiss `bike-and-car-parking` file, SBB P+Rail car parks with an occupancy estimate (*server*, which trims the 10 MB file); cantons from the swisstopo register of localities | opentransportdata.swiss terms; swisstopo open data |
 
 Notes:
 
 - These sources can change without notice. Some car parks have no live sensor and show their capacity only. Counts older than 24 hours are treated as missing.
-- Without a server, there are no transit lines, and Lyon, Madrid, Prague and Switzerland are hidden.
+- Without a server, there are no transit lines, and Lyon, Madrid, Prague and the Swiss cantons are hidden.
 - Swiss figures are estimates: SBB publishes an occupancy ratio, updated every 30 minutes, and the app shows the matching number of free spaces as "≈ N".
+- Swiss car parks are listed by canton, found from their postcode in the swisstopo register of localities. The 21 cantons with an SBB P+Rail estimate are listed.
 - Transit lines come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL) through the server, for every city: the lines stopping within 650 m (metro, tram, train) or 300 m (bus) of each car park, without night and school lines, express variants or long-distance trains. They are downloaded at most once a week.
 
 ## Privacy
@@ -83,9 +85,9 @@ iosApp/          Xcode project
   PRLiveWidget/    WidgetKit extension (target PRLiveWidgetExtension)
   Configuration/   Team, bundle and App Group IDs, Info.plist and entitlements
 server/          Self-hosted server (Node.js, no dependencies)
-  src/             HTTP routes, credentialed sources, cache, transit lines from Overpass
+  src/             HTTP routes, credentialed sources, cache, transit lines from Overpass, Swiss cantons
   test/            Server tests
-  scripts/         Fake upstream sources, to run without credentials
+  scripts/         Fake upstream sources, to run without credentials; Swiss postcode table builder
 docs/            Screenshots, release steps
 .github/         CI (server tests, shared tests and Android build, iOS build) and releases
 ```
@@ -119,7 +121,7 @@ Releases are built and published by GitHub Actions for each version tag; see [do
 
 ## Server
 
-Lyon's live counts, Madrid and Prague need credentials that must not ship inside a public app. The [server](server/README.md) keeps them: it adds them to each request, caches every answer (a minute for live counts) so all users share one call, and returns the data unchanged. It also reduces Switzerland's 10 MB file to the 75 KB the app needs, and looks up the transit lines near each car park in OpenStreetMap, once a week per city. It is a single Node.js program with no dependencies, also packaged for Docker. See [server/README.md](server/README.md) to get the free credentials and run your own.
+Lyon's live counts, Madrid and Prague need credentials that must not ship inside a public app. The [server](server/README.md) keeps them: it adds them to each request, caches every answer (a minute for live counts) so all users share one call, and returns the data unchanged. It also reduces Switzerland's 10 MB file to the 80 KB the app needs, with each car park's canton, and looks up the transit lines near each car park in OpenStreetMap, once a week per city. It is a single Node.js program with no dependencies, also packaged for Docker. See [server/README.md](server/README.md) to get the free credentials and run your own.
 
 The app uses the project's server, `https://prlive-server.nextmiracle.eu`, by default. To use your own, put its address in `local.properties`:
 

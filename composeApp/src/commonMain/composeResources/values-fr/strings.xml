@@ -66,7 +66,27 @@
     <string name="city_prague">Prague</string>
     <string name="country_czechia">Tchéquie</string>
     <string name="country_spain">Espagne</string>
-    <string name="city_switzerland">Suisse</string>
+    <string name="canton_ag">Argovie</string>
+    <string name="canton_bl">Bâle-Campagne</string>
+    <string name="canton_be">Berne</string>
+    <string name="canton_fr">Fribourg</string>
+    <string name="canton_ge">Genève</string>
+    <string name="canton_gl">Glaris</string>
+    <string name="canton_gr">Grisons</string>
+    <string name="canton_ju">Jura</string>
+    <string name="canton_lu">Lucerne</string>
+    <string name="canton_ne">Neuchâtel</string>
+    <string name="canton_sh">Schaffhouse</string>
+    <string name="canton_sz">Schwytz</string>
+    <string name="canton_so">Soleure</string>
+    <string name="canton_sg">Saint-Gall</string>
+    <string name="canton_tg">Thurgovie</string>
+    <string name="canton_ti">Tessin</string>
+    <string name="canton_ur">Uri</string>
+    <string name="canton_vs">Valais</string>
+    <string name="canton_vd">Vaud</string>
+    <string name="canton_zg">Zoug</string>
+    <string name="canton_zh">Zurich</string>
     <string name="country_switzerland">Suisse</string>
     <string name="city_bordeaux">Bordeaux</string>
     <string name="city_grenoble">Grenoble</string>
@@ -87,4 +107,9 @@
         <item quantity="one">libre</item>
         <item quantity="other">libres</item>
     </plurals>
+    <string name="search_city">Rechercher une ville ou un pays</string>
+    <string name="search_park">Rechercher un parc ou une commune</string>
+    <string name="search_clear">Effacer</string>
+    <string name="no_city_found">Aucune ville ne correspond à « %1$s ».</string>
+    <string name="no_park_found">Aucun parc ne correspond à « %1$s ».</string>
 </resources>

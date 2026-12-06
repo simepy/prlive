@@ -37,6 +37,10 @@ For a source that needs credentials, also:
 
 The compiler points out every `when` that still needs the new city. Transit lines near the car parks come from OpenStreetMap through the server, with nothing to add per city.
 
+### Swiss cantons
+
+Switzerland is listed by canton: the server adds each car park's canton, and the app keeps the car parks of the selected one. Only the cantons with SBB P+Rail estimates are listed; Basel-Stadt, Obwalden, Nidwalden and the two Appenzells have none today. To add one, add a `City` entry with its `canton` code, its name to both string files, and it to the Swiss cases of `CityProviders.forCity` and to `CityNames.kt`, then update the canton count in the README.
+
 ## Code style
 
 - Kotlin [coding conventions](https://kotlinlang.org/docs/coding-conventions.html), 4-space indentation, trailing commas.

@@ -2,3 +2,6 @@ P+R Live
 Copyright 2026 P+R Live contributors
 
 This product includes Material Design icons by Google (Apache License 2.0).
+
+The server includes postcodes and cantons from the official register of
+localities with postcodes (Source: Federal Office of Topography swisstopo).

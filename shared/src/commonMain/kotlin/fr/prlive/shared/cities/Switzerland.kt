@@ -5,13 +5,13 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlin.math.roundToInt
 
-/** SBB P+Rail car parks with their estimated occupancy, trimmed by the self-hosted server from the opentransportdata.swiss file. */
-internal suspend fun switzerland(server: ServerApi): List<ParkRelay> =
-    switzerlandParks(server.get("/v1/switzerland/parkings").jsonObject)
+/** SBB P+Rail car parks of [canton] with their estimated occupancy, trimmed by the self-hosted server from the opentransportdata.swiss file. */
+internal suspend fun switzerland(server: ServerApi, canton: String): List<ParkRelay> =
+    switzerlandParks(server.get("/v1/switzerland/parkings").jsonObject, canton)
 
-/** Free spaces are estimated from the capacity and the occupancy ratio (0 to 1). */
-internal fun switzerlandParks(root: JsonObject): List<ParkRelay> =
-    root["parks"].objects().mapNotNull { park ->
+/** Car parks of [canton]; free spaces are estimated from the capacity and the occupancy ratio (0 to 1). */
+internal fun switzerlandParks(root: JsonObject, canton: String): List<ParkRelay> =
+    root["parks"].objects().filter { it.string("canton") == canton }.mapNotNull { park ->
         val id = park.string("id") ?: return@mapNotNull null
         val capacity = park.int("capacity")?.takeIf { it > 0 }
         val occupancy = park.double("occupancy")?.coerceIn(0.0, 1.0)

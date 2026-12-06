@@ -90,14 +90,17 @@ class ServerCitiesTest {
     }
 
     @Test
-    fun switzerlandEstimatesFreeSpacesFromOccupancy() {
+    fun switzerlandKeepsTheCantonAndEstimatesFreeSpacesFromOccupancy() {
         val parks = switzerlandParks(
             json(
                 """{"parks":[
-                  {"id":"a","name":"Zürich Seebach","city":"Zürich","lat":47.4188,"lon":8.544,"capacity":14,"occupancy":0.5556,"level":"MEDIUM"},
-                  {"id":"b","name":"Zürich Tiefenbrunnen","city":"Zürich","lat":47.35,"lon":8.56,"capacity":0,"occupancy":1.0,"level":"HIGH"}]}""",
+                  {"id":"a","name":"Zürich Seebach","city":"Zürich Seebach","canton":"ZH","lat":47.4188,"lon":8.544,"capacity":14,"occupancy":0.5556,"level":"MEDIUM"},
+                  {"id":"b","name":"Bern Wankdorf","city":"Bern Wankdorf","canton":"BE","lat":46.9677,"lon":7.4643,"capacity":120,"occupancy":0.2,"level":"LOW"},
+                  {"id":"c","name":"Seefeldstrasse Nord","city":"Zürich Tiefenbrunnen","canton":"ZH","lat":47.35,"lon":8.56,"capacity":0,"occupancy":1.0,"level":"HIGH"}]}""",
             ),
+            canton = "ZH",
         )
+        assertEquals(listOf("a", "c"), parks.map { it.id })
         assertEquals(listOf(6, null), parks.map { it.available })
         assertEquals(14, parks.first().total)
         assertTrue(parks.all { it.isEstimate })

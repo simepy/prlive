@@ -17,6 +17,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -44,6 +48,8 @@ fun SettingsScreen(city: City, onSelectCity: (City) -> Unit, onBack: () -> Unit)
         isBackEnabled = true,
         onBackCompleted = onBack,
     )
+    val choices = cityChoices()
+    var query by rememberSaveable { mutableStateOf("") }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -72,7 +78,7 @@ fun SettingsScreen(city: City, onSelectCity: (City) -> Unit, onBack: () -> Unit)
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }
-            cityItems(selected = city, onSelect = onSelectCity)
+            cityItems(choices, query, onQueryChange = { query = it }, selected = city, onSelect = onSelectCity)
             item(key = "divider") { HorizontalDivider(Modifier.padding(top = 16.dp)) }
             item(key = "about_header") { SectionTitle(stringResource(Res.string.settings_about)) }
             item(key = "data_source") {

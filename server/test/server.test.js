@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { createFakeUpstream } from '../scripts/fake-upstream.js';
+import { cantonOf } from '../src/cantons.js';
 import { loadConfig } from '../src/config.js';
 import { createApp } from '../src/server.js';
 
@@ -139,12 +140,21 @@ test('Switzerland keeps P+Rail car parks with an estimate, trimmed to the fields
     const { parks } = await (await fetch(`${app.url}/v1/switzerland/parkings`)).json();
     assert.deepEqual(parks.map((park) => park.id), ['sbb-seebach', 'sbb-bern-wankdorf']);
     assert.deepEqual(parks[0], {
-      id: 'sbb-seebach', name: 'Zürich Seebach', city: 'Zürich', lat: 47.4187, lon: 8.5447,
+      id: 'sbb-seebach', name: 'Zürich Seebach', city: 'Zürich Seebach', canton: 'ZH', lat: 47.4187, lon: 8.5447,
       capacity: 14, occupancy: 0.5556, level: 'MEDIUM',
     });
+    assert.equal(parks[1].canton, 'BE');
   } finally {
     app.stop();
   }
+});
+
+test('the canton comes from the postcode, or the nearest locality when it spans cantons or is unknown', () => {
+  assert.equal(cantonOf('8001', 8.54, 47.37), 'ZH');
+  assert.equal(cantonOf('4303', 7.7262, 47.5376), 'AG');
+  assert.equal(cantonOf('1290', 6.1647, 46.2813), 'GE');
+  assert.equal(cantonOf('1290', 6.133, 46.315), 'VD');
+  assert.equal(cantonOf(undefined, 7.4643, 46.9677), 'BE');
 });
 
 test('lines are fetched from the next Overpass endpoint, in batches, and cached', async () => {

@@ -14,6 +14,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -27,6 +31,8 @@ import org.jetbrains.compose.resources.stringResource
 /** Shown on first launch, before any city is selected. */
 @Composable
 fun CityPickerScreen(onSelect: (City) -> Unit) {
+    val choices = cityChoices()
+    var query by rememberSaveable { mutableStateOf("") }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
@@ -50,7 +56,7 @@ fun CityPickerScreen(onSelect: (City) -> Unit) {
                     )
                 }
             }
-            cityItems(selected = null, onSelect = onSelect)
+            cityItems(choices, query, onQueryChange = { query = it }, selected = null, onSelect = onSelect)
         }
     }
 }

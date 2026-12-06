@@ -36,6 +36,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +47,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.prlive.shared.util.matchesSearch
+import fr.prlive.ui.NoMatchText
+import fr.prlive.ui.SearchField
 import fr.prlive.ui.platform.MapApp
 import fr.prlive.ui.platform.MapsLauncher
 import fr.prlive.ui.resources.Res
@@ -61,9 +65,11 @@ import fr.prlive.ui.resources.location_denied
 import fr.prlive.ui.resources.location_prompt_body
 import fr.prlive.ui.resources.location_prompt_title
 import fr.prlive.ui.resources.location_unavailable
+import fr.prlive.ui.resources.no_park_found
 import fr.prlive.ui.resources.not_now
 import fr.prlive.ui.resources.refresh
 import fr.prlive.ui.resources.retry
+import fr.prlive.ui.resources.search_park
 import fr.prlive.ui.resources.section_all
 import fr.prlive.ui.resources.section_favorites
 import fr.prlive.ui.resources.section_nearby
@@ -82,6 +88,7 @@ fun ParkListScreen(viewModel: ParkListViewModel, maps: MapsLauncher, onOpenSetti
     val state by viewModel.state.collectAsStateWithLifecycle()
     val mapApps = remember(maps) { maps.availableApps() }
     val snackbar = remember { SnackbarHostState() }
+    var query by rememberSaveable(state.city) { mutableStateOf("") }
 
     LifecycleStartEffect(viewModel) {
         viewModel.onStart()
@@ -135,6 +142,8 @@ fun ParkListScreen(viewModel: ParkListViewModel, maps: MapsLauncher, onOpenSetti
                 !hasData -> ErrorState(onRetry = viewModel::refresh)
                 else -> ParkList(
                     state = state,
+                    query = query,
+                    onQueryChange = { query = it },
                     mapApps = mapApps,
                     bottomPadding = padding.calculateBottomPadding(),
                     onToggleFavorite = viewModel::toggleFavorite,
@@ -172,6 +181,8 @@ private fun TitleBlock(state: ParkListState) {
 @Composable
 private fun ParkList(
     state: ParkListState,
+    query: String,
+    onQueryChange: (String) -> Unit,
     mapApps: List<MapApp>,
     bottomPadding: androidx.compose.ui.unit.Dp,
     onToggleFavorite: (String) -> Unit,
@@ -189,20 +200,35 @@ private fun ParkList(
         }
     }
 
+    val matches = { items: List<ParkItem> -> items.filter { matchesSearch(query, it.park.name, it.park.city) } }
+    val favorites = remember(state.favorites, query) { matches(state.favorites) }
+    val others = remember(state.others, query) { matches(state.others) }
+
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottomPadding + 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        item(key = "search") {
+            SearchField(
+                query = query,
+                onQueryChange = onQueryChange,
+                placeholder = stringResource(Res.string.search_park),
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
         if (state.showLocationPrompt) {
             item(key = "location_prompt") {
                 LocationPrompt(onAllowLocation, onDismissLocation, Modifier.animateItem())
             }
         }
-        if (state.favorites.isNotEmpty()) {
+        if (favorites.isEmpty() && others.isEmpty()) {
+            item(key = "no_park") { NoMatchText(stringResource(Res.string.no_park_found, query.trim()), Modifier.animateItem()) }
+        }
+        if (favorites.isNotEmpty()) {
             item(key = "header_favorites") { SectionHeader(stringResource(Res.string.section_favorites), Modifier.animateItem()) }
-            items(state.favorites, key = { it.park.id }) { item ->
+            items(favorites, key = { it.park.id }) { item ->
                 ParkRow(
                     item = item,
                     mapApps = mapApps,
@@ -212,12 +238,12 @@ private fun ParkList(
                 )
             }
         }
-        if (state.others.isNotEmpty()) {
+        if (others.isNotEmpty()) {
             item(key = "header_others") {
                 val title = if (state.hasLocation) Res.string.section_nearby else Res.string.section_all
                 SectionHeader(stringResource(title), Modifier.animateItem())
             }
-            items(state.others, key = { it.park.id }) { item ->
+            items(others, key = { it.park.id }) { item ->
                 ParkRow(
                     item = item,
                     mapApps = mapApps,
