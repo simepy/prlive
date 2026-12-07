@@ -41,11 +41,24 @@ All are free. They are personal: keep them in `.env` or your host's secret setti
 
 ## Run
 
-With Docker:
+With Docker, using the image published on Docker Hub for each release as [`simepy/prlive-server`](https://hub.docker.com/r/simepy/prlive-server) (x86-64 and ARM64). The image holds no credentials: they go in a `.env` file next to `compose.yaml`. In an empty folder:
 
 ```bash
-cp .env.example .env    # then fill it in
+curl -O https://raw.githubusercontent.com/simepy/prlive/main/server/compose.yaml
+curl -o .env https://raw.githubusercontent.com/simepy/prlive/main/server/.env.example    # then fill it in
 docker compose up -d
+```
+
+To update to the latest release:
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+To run your own changes instead, build the image under the same name in `server/`, then run `docker compose up -d`:
+
+```bash
+docker build -t simepy/prlive-server:latest .
 ```
 
 With Node.js (22.9 or newer), which reads `.env`:

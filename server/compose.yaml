@@ -1,6 +1,6 @@
 services:
   prlive-server:
-    build: .
+    image: simepy/prlive-server:latest
     ports:
       - "8080:8080"
     env_file: .env

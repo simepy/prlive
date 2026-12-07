@@ -89,7 +89,7 @@ server/          Self-hosted server (Node.js, no dependencies)
   test/            Server tests
   scripts/         Fake upstream sources, to run without credentials; Swiss postcode table builder
 docs/            Screenshots, release steps
-.github/         CI (server tests, shared tests and Android build, iOS build) and releases
+.github/         CI (server tests, shared tests and Android build, iOS build), releases and the server image
 ```
 
 ## Build and run
@@ -121,7 +121,7 @@ Releases are built and published by GitHub Actions for each version tag; see [do
 
 ## Server
 
-Lyon's live counts, Madrid and Prague need credentials that must not ship inside a public app. The [server](server/README.md) keeps them: it adds them to each request, caches every answer (a minute for live counts) so all users share one call, and returns the data unchanged. It also reduces Switzerland's 10 MB file to the 80 KB the app needs, with each car park's canton, and looks up the transit lines near each car park in OpenStreetMap, once a week per city. It is a single Node.js program with no dependencies, also packaged for Docker. See [server/README.md](server/README.md) to get the free credentials and run your own.
+Lyon's live counts, Madrid and Prague need credentials that must not ship inside a public app. The [server](server/README.md) keeps them: it adds them to each request, caches every answer (a minute for live counts) so all users share one call, and returns the data unchanged. It also reduces Switzerland's 10 MB file to the 80 KB the app needs, with each car park's canton, and looks up the transit lines near each car park in OpenStreetMap, once a week per city. It is a single Node.js program with no dependencies, also published as a Docker image for each release. See [server/README.md](server/README.md) to get the free credentials and run your own.
 
 The app uses the project's server, `https://prlive-server.nextmiracle.eu`, by default. To use your own, put its address in `local.properties`:
 
