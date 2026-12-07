@@ -57,6 +57,8 @@ import fr.prlive.ui.resources.allow
 import fr.prlive.ui.resources.app_name
 import fr.prlive.ui.resources.app_subtitle
 import fr.prlive.ui.resources.data_source
+import fr.prlive.ui.resources.error_limit_no_data
+import fr.prlive.ui.resources.error_limit_stale
 import fr.prlive.ui.resources.error_no_data
 import fr.prlive.ui.resources.error_stale
 import fr.prlive.ui.resources.lines_source_osm
@@ -139,7 +141,7 @@ fun ParkListScreen(viewModel: ParkListViewModel, maps: MapsLauncher, onOpenSetti
         ) {
             when {
                 !hasData && state.isLoading -> LoadingState()
-                !hasData -> ErrorState(onRetry = viewModel::refresh)
+                !hasData -> ErrorState(state.sourceLimitReached, onRetry = viewModel::refresh)
                 else -> ParkList(
                     state = state,
                     query = query,
@@ -164,6 +166,7 @@ private fun TitleBlock(state: ParkListState) {
         val updatedAt = state.lastUpdateMs?.let(::formatTime)
         val (subtitle, isError) = when {
             updatedAt == null -> stringResource(Res.string.app_subtitle) to false
+            state.sourceLimitReached -> stringResource(Res.string.error_limit_stale, updatedAt) to true
             state.refreshFailed -> stringResource(Res.string.error_stale, updatedAt) to true
             (state.favorites + state.others).any { it.park.isEstimate } -> stringResource(Res.string.updated_at_estimates, updatedAt) to false
             else -> stringResource(Res.string.updated_at, updatedAt) to false
@@ -333,7 +336,7 @@ private fun LoadingState() {
 }
 
 @Composable
-private fun ErrorState(onRetry: () -> Unit) {
+private fun ErrorState(sourceLimitReached: Boolean, onRetry: () -> Unit) {
     Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
@@ -344,7 +347,7 @@ private fun ErrorState(onRetry: () -> Unit) {
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                stringResource(Res.string.error_no_data),
+                stringResource(if (sourceLimitReached) Res.string.error_limit_no_data else Res.string.error_no_data),
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -2,10 +2,21 @@ package fr.prlive.shared
 
 import fr.prlive.shared.cities.LiveCountsUnavailable
 import fr.prlive.shared.cities.withLiveData
+import fr.prlive.shared.data.isSourceLimitReached
+import fr.prlive.shared.data.prliveDefaults
 import fr.prlive.shared.model.ParkRelay
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.request.get
+import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class LiveDataTest {
 
@@ -26,5 +37,23 @@ class LiveDataTest {
         }
         assertEquals(listOf(park), error.parks)
         assertEquals("server unreachable", error.cause?.message)
+    }
+
+    @Test
+    fun tooManyRequestsMeansTheSourceLimitIsReached() = runTest {
+        val error = assertNotNull(failureFor(HttpStatusCode.TooManyRequests))
+        assertTrue(error.isSourceLimitReached())
+        assertTrue(LiveCountsUnavailable(listOf(park), error).isSourceLimitReached())
+    }
+
+    @Test
+    fun otherFailuresAreNotTheSourceLimit() = runTest {
+        assertFalse(assertNotNull(failureFor(HttpStatusCode.ServiceUnavailable)).isSourceLimitReached())
+        assertFalse(IllegalStateException("server unreachable").isSourceLimitReached())
+    }
+
+    private suspend fun failureFor(status: HttpStatusCode): Throwable? {
+        val client = HttpClient(MockEngine { respond("""{"error":"limit"}""", status) }) { prliveDefaults() }
+        return runCatching { client.get("https://example.org/records") }.exceptionOrNull()
     }
 }

@@ -2,6 +2,7 @@ package fr.prlive.ui.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fr.prlive.shared.data.isSourceLimitReached
 import fr.prlive.shared.data.sortParks
 import fr.prlive.shared.data.withLines
 import fr.prlive.shared.geo.GeoPoint
@@ -11,7 +12,7 @@ import fr.prlive.shared.model.City
 import fr.prlive.shared.model.ParkLines
 import fr.prlive.shared.model.ParkRelay
 import fr.prlive.shared.model.ParkSnapshot
-import fr.prlive.shared.util.catchingNonCancellation
+import fr.prlive.shared.util.resultNonCancellation
 import fr.prlive.ui.platform.PlatformServices
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -42,6 +43,8 @@ data class ParkListState(
     val isUserRefreshing: Boolean = false,
     val lastUpdateMs: Long? = null,
     val refreshFailed: Boolean = false,
+    /** The last refresh failed because the data source's request limit is reached. */
+    val sourceLimitReached: Boolean = false,
     val hasLocation: Boolean = false,
     val showLocationPrompt: Boolean = false,
 )
@@ -91,7 +94,14 @@ class ParkListViewModel(private val services: PlatformServices) : ViewModel() {
         city = newCity
         snapshot = newCity?.let(repository::cached)
         _state.update {
-            it.copy(city = newCity, isLoading = snapshot == null, refreshFailed = false, isRefreshing = false, isUserRefreshing = false)
+            it.copy(
+                city = newCity,
+                isLoading = snapshot == null,
+                refreshFailed = false,
+                sourceLimitReached = false,
+                isRefreshing = false,
+                isUserRefreshing = false,
+            )
         }
         publish()
         if (autoRefreshJob != null) onStart()
@@ -134,12 +144,19 @@ class ParkListViewModel(private val services: PlatformServices) : ViewModel() {
         val city = city ?: return
         if (_state.value.isRefreshing) return
         _state.update { it.copy(isRefreshing = true) }
-        val fresh = catchingNonCancellation { repository.refresh(city) }
+        val result = resultNonCancellation { repository.refresh(city) }
         if (city != this.city) return
+        val fresh = result.getOrNull()
         val changed = fresh != null && fresh.parks != snapshot?.parks
         if (fresh != null) snapshot = fresh
         _state.update {
-            it.copy(isRefreshing = false, isUserRefreshing = false, isLoading = false, refreshFailed = fresh == null)
+            it.copy(
+                isRefreshing = false,
+                isUserRefreshing = false,
+                isLoading = false,
+                refreshFailed = fresh == null,
+                sourceLimitReached = result.exceptionOrNull()?.isSourceLimitReached() == true,
+            )
         }
         publish()
         if (changed) services.onDataChanged()

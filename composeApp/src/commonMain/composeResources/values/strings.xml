@@ -8,6 +8,8 @@
     <string name="loading">Loading Park &amp; Ride…</string>
     <string name="error_stale">Connection lost · data from %1$s</string>
     <string name="error_no_data">Unable to load Park &amp; Ride data. Check your connection.</string>
+    <string name="error_limit_stale">Source limit reached · data from %1$s</string>
+    <string name="error_limit_no_data">The data source has reached its request limit. Try again later.</string>
     <string name="retry">Retry</string>
     <string name="section_favorites">Favorites</string>
     <string name="section_nearby">Closest first</string>

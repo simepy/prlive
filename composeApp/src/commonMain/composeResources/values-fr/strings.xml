@@ -8,6 +8,8 @@
     <string name="loading">Chargement des Parcs Relais…</string>
     <string name="error_stale">Connexion perdue · données de %1$s</string>
     <string name="error_no_data">Impossible de charger les Parcs Relais. Vérifiez votre connexion.</string>
+    <string name="error_limit_stale">Source saturée · données de %1$s</string>
+    <string name="error_limit_no_data">La source des données a atteint sa limite de requêtes. Réessayez plus tard.</string>
     <string name="retry">Réessayer</string>
     <string name="section_favorites">Favoris</string>
     <string name="section_nearby">Les plus proches</string>
