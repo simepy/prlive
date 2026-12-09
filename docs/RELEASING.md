@@ -31,7 +31,9 @@ The first run creates the `prlive-server` repository on Docker Hub. Check that i
 
 ## Each version
 
-1. In `androidApp/build.gradle.kts`, raise `versionCode` by one and set `versionName`, for example `1.0.1`.
+1. Set the new version, for example `1.0.1`, in both apps:
+   - Android, in `androidApp/build.gradle.kts`: raise `versionCode` by one and set `versionName`.
+   - iOS, in `iosApp/Configuration/Config.xcconfig`: set `MARKETING_VERSION` to the same version and `CURRENT_PROJECT_VERSION` to the same number as `versionCode`. The app and its widget both read this file; don't change the version in Xcode's **General** tab, which writes it into the project instead.
 2. Commit and push to `main`.
 3. Tag that commit and push the tag:
 
@@ -39,7 +41,9 @@ The first run creates the `prlive-server` repository on Docker Hub. Check that i
    git tag v1.0.1 && git push origin v1.0.1
    ```
 
-The release appears in a few minutes. The workflow stops if the tag doesn't match `versionName`.
+4. For iOS, open the tagged commit in Xcode, choose **Product** > **Archive**, then **Distribute App** to upload it to App Store Connect. App Store Connect refuses a build number it has already received.
+
+The GitHub release appears a few minutes after the tag is pushed. The workflow stops if the tag doesn't match `versionName`.
 
 To release a tag pushed before the workflow existed, or after a failed run, open **Actions** > **Release** > **Run workflow** and enter the tag. Delete its release first if one exists. For the server image, open **Actions** > **Server image** > **Run workflow** and enter the tag.
 
