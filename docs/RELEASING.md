@@ -25,7 +25,7 @@ In the repository settings on GitHub, under **Secrets and variables** > **Action
 
 ## Once: Docker Hub
 
-In Docker Hub, under **Account settings** > **Personal access tokens**, create a token with **Read & Write** access. In the repository settings on GitHub, under **Secrets and variables** > **Actions**, add the variable `DOCKERHUB_USERNAME` with your Docker Hub username and the secret `DOCKERHUB_TOKEN` with the token.
+In Docker Hub, under **Account settings** > **Personal access tokens**, create a token with **Read & Write** access. In the repository settings on GitHub, under **Secrets and variables** > **Actions**, add two repository secrets: `DOCKERHUB_USERNAME` with your Docker Hub username and `DOCKERHUB_TOKEN` with the token.
 
 The first run creates the `prlive-server` repository on Docker Hub. Check that it is public, so that `docker compose pull` works without signing in.
 
