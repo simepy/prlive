@@ -1,0 +1,1 @@
+Shows when a city's data source has reached its request limit, instead of "Connection lost".

@@ -1,0 +1,17 @@
+P+R Live shows every Park & Ride (P+R) car park of a city with its free spaces, refreshed every minute from official open data. It is free, has no ads, no account and no tracking, and it is not affiliated with any transport operator.
+
+<b>Features</b>
+<ul>
+<li>13 cities and 21 Swiss cantons: Bordeaux, Grenoble, Lyon, Nantes, Rennes, Strasbourg, Amsterdam, Hamburg, Helsinki, Leipzig, Luxembourg, Madrid, Prague, and the SBB P+Rail stations of Switzerland, by canton</li>
+<li>Live free spaces, refreshed every minute and on pull-to-refresh. Closed car parks and missing sensors are shown as such</li>
+<li>Search for a city in Settings, and for a car park or town in the list</li>
+<li>Favorites pinned to the top, kept per city</li>
+<li>Closest first: with location access, car parks are sorted by distance. The location never leaves the device</li>
+<li>Directions in Google Maps, Waze or the default maps app</li>
+<li>Transit lines near each car park (metro, tram, train and bus), in their official colours</li>
+<li>Resizable home-screen widget, from 1×1 (first favorite) to a full list</li>
+<li>English and French</li>
+</ul>
+
+<b>Data</b>
+Car park data comes from each city's open data portal and belongs to its publishers. Lyon's live counts, Madrid, Prague, Switzerland and the transit lines go through the P+R Live server, which is open source and can be self-hosted. Transit lines © OpenStreetMap contributors (ODbL). Swiss figures are SBB estimates.

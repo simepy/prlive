@@ -34,6 +34,7 @@ The first run creates the `prlive-server` repository on Docker Hub. Check that i
 1. Set the new version, for example `1.0.1`, in both apps:
    - Android, in `androidApp/build.gradle.kts`: raise `versionCode` by one and set `versionName`.
    - iOS, in `iosApp/Configuration/Config.xcconfig`: set `MARKETING_VERSION` to the same version and `CURRENT_PROJECT_VERSION` to the same number as `versionCode`. The app and its widget both read this file; don't change the version in Xcode's **General** tab, which writes it into the project instead.
+   - What's new, for F-Droid: add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` and the same under `fr-FR`, 500 characters at most.
 2. Commit and push to `main`.
 3. Tag that commit and push the tag:
 
@@ -46,6 +47,48 @@ The first run creates the `prlive-server` repository on Docker Hub. Check that i
 The GitHub release appears a few minutes after the tag is pushed. The workflow stops if the tag doesn't match `versionName`.
 
 To release a tag pushed before the workflow existed, or after a failed run, open **Actions** > **Release** > **Run workflow** and enter the tag. Delete its release first if one exists. For the server image, open **Actions** > **Server image** > **Run workflow** and enter the tag.
+
+## F-Droid
+
+F-Droid builds the app itself from each tag and signs it with its own key, so the F-Droid and GitHub versions can't update each other: switching between them means reinstalling. Its store listing comes from `fastlane/metadata/android/`: title, descriptions, icon, screenshots and the changes of each `versionCode`.
+
+To submit the app the first time:
+
+1. On GitLab, fork [fdroiddata](https://gitlab.com/fdroid/fdroiddata) and create a branch named `fr.prlive.app`.
+2. Add `metadata/fr.prlive.app.yml`, with the version, `versionCode` and full commit hash of the latest tag:
+
+   ```yaml
+   Categories:
+     - Public Transport
+     - Navigation
+   License: Apache-2.0
+   SourceCode: https://github.com/simepy/prlive
+   IssueTracker: https://github.com/simepy/prlive/issues
+   Changelog: https://github.com/simepy/prlive/releases
+
+   AutoName: P+R Live
+
+   RepoType: git
+   Repo: https://github.com/simepy/prlive.git
+
+   Builds:
+     - versionName: 1.1.2
+       versionCode: 4
+       commit: <full commit hash of v1.1.2>
+       subdir: androidApp
+       gradle:
+         - yes
+
+   AutoUpdateMode: Version
+   UpdateCheckMode: Tags
+   CurrentVersion: 1.1.2
+   CurrentVersionCode: 4
+   ```
+
+3. Check it with `fdroid lint fr.prlive.app` and `fdroid rewritemeta fr.prlive.app`, or let the fork's GitLab pipeline run.
+4. Commit with the message `New App: fr.prlive.app`, push, and open a merge request on fdroiddata.
+
+After that, F-Droid finds each new `v*` tag by itself and builds it.
 
 ## A signed build on your computer
 

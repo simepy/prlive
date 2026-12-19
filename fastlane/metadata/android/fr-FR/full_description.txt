@@ -1,0 +1,17 @@
+P+R Live affiche tous les parcs relais (P+R) d'une ville avec leurs places libres, mises à jour chaque minute à partir de l'open data officiel. L'application est gratuite, sans publicité, sans compte et sans pistage, et n'est affiliée à aucun opérateur de transport.
+
+<b>Fonctionnalités</b>
+<ul>
+<li>13 villes et 21 cantons suisses : Bordeaux, Grenoble, Lyon, Nantes, Rennes, Strasbourg, Amsterdam, Hambourg, Helsinki, Leipzig, Luxembourg, Madrid, Prague, et les gares P+Rail des CFF en Suisse, par canton</li>
+<li>Places libres en temps réel, actualisées chaque minute et en tirant la liste vers le bas. Les parcs fermés et les capteurs absents sont signalés</li>
+<li>Recherche d'une ville dans les réglages, et d'un parc ou d'une commune dans la liste</li>
+<li>Favoris épinglés en haut de la liste, conservés par ville</li>
+<li>Le plus proche d'abord : avec l'accès à la position, les parcs sont triés par distance. La position ne quitte jamais l'appareil</li>
+<li>Itinéraire dans Google Maps, Waze ou l'application de cartes par défaut</li>
+<li>Lignes de transport près de chaque parc (métro, tram, train et bus), dans leurs couleurs officielles</li>
+<li>Widget redimensionnable pour l'écran d'accueil, du 1×1 (premier favori) à la liste complète</li>
+<li>Français et anglais</li>
+</ul>
+
+<b>Données</b>
+Les données des parcs viennent du portail open data de chaque ville et appartiennent à leurs éditeurs. Les places en temps réel de Lyon, Madrid, Prague, la Suisse et les lignes de transport passent par le serveur P+R Live, open source et auto-hébergeable. Lignes de transport © les contributeurs d'OpenStreetMap (ODbL). Les chiffres suisses sont des estimations des CFF.

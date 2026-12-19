@@ -89,6 +89,7 @@ server/          Self-hosted server (Node.js, no dependencies)
   test/            Server tests
   scripts/         Fake upstream sources, to run without credentials; Swiss postcode table builder
 docs/            Screenshots, release steps
+fastlane/        Android store listing in English and French, read by F-Droid
 .github/         CI (server tests, shared tests and Android build, iOS build), releases and the server image
 ```
 

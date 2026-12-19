@@ -1,0 +1,1 @@
+Indique quand la source de données d'une ville a atteint sa limite de requêtes, au lieu de « Connexion perdue ».
