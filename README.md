@@ -7,7 +7,7 @@ P+R Live shows every P+R of a city with its free spaces, updated every minute fr
 
 <p align="center">
   <img src="docs/screenshots/list.png" alt="List of Nantes P+R with live free spaces" width="260">
-  <img src="docs/screenshots/settings.png" alt="Settings with the city list" width="260">
+  <img src="docs/screenshots/settings.png" alt="City list in Settings, with Nantes selected" width="260">
   <img src="docs/screenshots/widgets.png" alt="Home-screen widgets" width="260">
 </p>
 
@@ -124,7 +124,7 @@ Releases are built and published by GitHub Actions for each version tag; see [do
 
 Lyon's live counts, Madrid and Prague need credentials that must not ship inside a public app. The [server](server/README.md) keeps them: it adds them to each request, caches every answer (a minute for live counts) so all users share one call, and returns the data unchanged. It also reduces Switzerland's 10 MB file to the 80 KB the app needs, with each car park's canton, and looks up the transit lines near each car park in OpenStreetMap, once a week per city. It is a single Node.js program with no dependencies, also published as a Docker image for each release. See [server/README.md](server/README.md) to get the free credentials and run your own.
 
-The app uses the project's server, `https://prlive-server.nextmiracle.eu`, by default. To use your own, put its address in `local.properties`:
+The app uses the project's server, `https://prlive-server.nextmiracle.eu`, by default. Anyone can switch to another server in the app, under **Settings** › **Server**; it must use `https://`. To change the default when building, put its address in `local.properties`:
 
 ```properties
 prlive.serverUrl=https://prlive.example.com

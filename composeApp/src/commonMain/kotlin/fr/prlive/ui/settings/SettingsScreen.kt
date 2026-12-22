@@ -1,12 +1,13 @@
 package fr.prlive.ui.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -17,13 +18,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -34,28 +32,74 @@ import fr.prlive.ui.resources.back
 import fr.prlive.ui.resources.settings
 import fr.prlive.ui.resources.settings_about
 import fr.prlive.ui.resources.settings_city
-import fr.prlive.ui.resources.settings_city_hint
 import fr.prlive.ui.resources.settings_data_source
+import fr.prlive.ui.resources.settings_server
+import fr.prlive.ui.resources.settings_source_code
 import fr.prlive.ui.resources.settings_unofficial
 import fr.prlive.ui.theme.AppIcons
 import org.jetbrains.compose.resources.stringResource
 
+private const val REPO_URL = "https://github.com/simepy/prlive"
+
+@Composable
+fun SettingsScreen(
+    city: City,
+    isCustomServer: Boolean,
+    onOpenCity: () -> Unit,
+    onOpenServer: () -> Unit,
+    onBack: () -> Unit,
+) {
+    SettingsScaffold(title = stringResource(Res.string.settings), onBack = onBack) {
+        item(key = "city") {
+            PageLink(stringResource(Res.string.settings_city), stringResource(city.nameRes), onOpenCity)
+        }
+        item(key = "server") {
+            PageLink(stringResource(Res.string.settings_server), stringResource(serverLabel(isCustomServer)), onOpenServer)
+        }
+        item(key = "about_header") { SectionTitle(stringResource(Res.string.settings_about)) }
+        item(key = "data_source") {
+            ListItem(
+                headlineContent = { Text(stringResource(Res.string.settings_data_source)) },
+                supportingContent = { Text(city.dataSource) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            )
+        }
+        item(key = "source_code") {
+            val uriHandler = LocalUriHandler.current
+            ListItem(
+                headlineContent = { Text(stringResource(Res.string.settings_source_code)) },
+                supportingContent = { Text(REPO_URL.removePrefix("https://")) },
+                trailingContent = { Icon(AppIcons.OpenInNew, contentDescription = null) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                modifier = Modifier.clickable { uriHandler.openUri(REPO_URL) },
+            )
+        }
+        item(key = "unofficial") {
+            Text(
+                stringResource(Res.string.settings_unofficial),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+    }
+}
+
+/** A settings page titled [title], with a back arrow and system back calling [onBack], listing [content]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(city: City, onSelectCity: (City) -> Unit, onBack: () -> Unit) {
+internal fun SettingsScaffold(title: String, onBack: () -> Unit, content: LazyListScope.() -> Unit) {
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = true,
         onBackCompleted = onBack,
     )
-    val choices = cityChoices()
-    var query by rememberSaveable { mutableStateOf("") }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(Res.string.settings)) },
+                title = { Text(title) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.back))
@@ -68,40 +112,36 @@ fun SettingsScreen(city: City, onSelectCity: (City) -> Unit, onBack: () -> Unit)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 24.dp),
-        ) {
-            item(key = "city_header") { SectionTitle(stringResource(Res.string.settings_city)) }
-            item(key = "city_hint") {
-                Text(
-                    stringResource(Res.string.settings_city_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-            }
-            cityItems(choices, query, onQueryChange = { query = it }, selected = city, onSelect = onSelectCity)
-            item(key = "divider") { HorizontalDivider(Modifier.padding(top = 16.dp)) }
-            item(key = "about_header") { SectionTitle(stringResource(Res.string.settings_about)) }
-            item(key = "data_source") {
-                ListItem(
-                    headlineContent = { Text(stringResource(Res.string.settings_data_source)) },
-                    supportingContent = { Text(city.dataSource) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                )
-            }
-            item(key = "unofficial") {
-                Text(
-                    stringResource(Res.string.settings_unofficial),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
-        }
+            content = content,
+        )
     }
 }
 
+/** A row titled [title] showing [value], opening another settings page on click. */
 @Composable
-private fun SectionTitle(text: String) {
+private fun PageLink(title: String, value: String, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = { Text(value) },
+        trailingContent = { Icon(AppIcons.ChevronRight, contentDescription = null) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.clickable(onClick = onClick),
+    )
+}
+
+/** Explanation shown under a settings page's title. */
+@Composable
+internal fun Hint(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+    )
+}
+
+@Composable
+internal fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium,

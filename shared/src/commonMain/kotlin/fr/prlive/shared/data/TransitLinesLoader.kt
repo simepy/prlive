@@ -25,11 +25,12 @@ import kotlin.time.Duration.Companion.seconds
  * Lines serving each car park, per city, kept in memory and storage. They are downloaded again in the background
  * when missing, older than a week or missing a car park; a refresh waits for a download at most [WAIT].
  * With [download] false, only stored lines are used (where memory is tight, like the iOS widget).
+ * [source] gives the current download function, or null without a server.
  */
 internal class TransitLinesLoader(
     private val local: LocalStore?,
     private val download: Boolean,
-    private val source: (suspend (City, List<ParkRelay>) -> ParkLines)?,
+    private val source: () -> (suspend (City, List<ParkRelay>) -> ParkLines)?,
 ) {
     private val mutex = Mutex()
     private val cached = mutableMapOf<City, ParkLines>()
@@ -43,6 +44,7 @@ internal class TransitLinesLoader(
     val updates: StateFlow<ParkLines?> = _updates.asStateFlow()
 
     suspend fun linesFor(city: City, parks: List<ParkRelay>): ParkLines? {
+        val source = source()
         val (stored, pending) = mutex.withLock {
             val stored = cached[city] ?: local?.parkLines(city)?.takeIf { it.cityId == city.id }?.also { cached[city] = it }
             val upToDate = stored != null &&
@@ -60,6 +62,9 @@ internal class TransitLinesLoader(
         }
         return pending?.let { withTimeoutOrNull(WAIT) { it.await() } } ?: stored
     }
+
+    /** Allows new downloads right away after the server address changed. */
+    suspend fun serverChanged() = mutex.withLock { lastFailureMs.clear() }
 
     private suspend fun load(city: City, parks: List<ParkRelay>, source: suspend (City, List<ParkRelay>) -> ParkLines): ParkLines? {
         val loaded = withTimeoutOrNull(TIMEOUT) { catchingNonCancellation { source(city, parks) } }

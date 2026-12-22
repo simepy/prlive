@@ -50,7 +50,7 @@ To release a tag pushed before the workflow existed, or after a failed run, open
 
 ## F-Droid
 
-F-Droid builds the app itself from each tag and signs it with its own key, so the F-Droid and GitHub versions can't update each other: switching between them means reinstalling. Its store listing comes from `fastlane/metadata/android/`: title, descriptions, icon, screenshots and the changes of each `versionCode`.
+F-Droid builds the app itself from each tag and compares its build with the APK of the GitHub release. If they match, it publishes the GitHub APK, signed with your key, so the F-Droid and GitHub versions can update each other. If they differ, F-Droid skips that version. Its store listing comes from `fastlane/metadata/android/`: title, descriptions, icon, screenshots and the changes of each `versionCode`.
 
 To submit the app the first time:
 
@@ -59,36 +59,45 @@ To submit the app the first time:
 
    ```yaml
    Categories:
-     - Public Transport
      - Navigation
+     - Public Transport
    License: Apache-2.0
+   AuthorName: simepy
    SourceCode: https://github.com/simepy/prlive
    IssueTracker: https://github.com/simepy/prlive/issues
    Changelog: https://github.com/simepy/prlive/releases
+   Donate: https://ko-fi.com/simepy
 
    AutoName: P+R Live
 
    RepoType: git
    Repo: https://github.com/simepy/prlive.git
+   Binaries: https://github.com/simepy/prlive/releases/download/v%v/prlive-%v.apk
 
    Builds:
-     - versionName: 1.1.2
-       versionCode: 4
-       commit: <full commit hash of v1.1.2>
+     - versionName: 1.2.0
+       versionCode: 5
+       commit: <full commit hash of v1.2.0>
        subdir: androidApp
        gradle:
          - yes
+       rm:
+         - server
+
+   AllowedAPKSigningKeys: ada99943689c137eb027b55e8f64fe1db8b51aa37e724ea7fd69554261c6115d
 
    AutoUpdateMode: Version
    UpdateCheckMode: Tags
-   CurrentVersion: 1.1.2
-   CurrentVersionCode: 4
+   CurrentVersion: 1.2.0
+   CurrentVersionCode: 5
    ```
 
 3. Check it with `fdroid lint fr.prlive.app` and `fdroid rewritemeta fr.prlive.app`, or let the fork's GitLab pipeline run.
-4. Commit with the message `New App: fr.prlive.app`, push, and open a merge request on fdroiddata.
+4. Commit with the message `New App: fr.prlive.app`, push, and open a merge request on fdroiddata titled `New app: P+R Live`.
 
-After that, F-Droid finds each new `v*` tag by itself and builds it.
+`AllowedAPKSigningKeys` is the SHA-256 of the release key's certificate, from `apksigner verify --print-certs prlive-<version>.apk`.
+
+After that, F-Droid finds each new `v*` tag by itself and builds it. Keep the release build reproducible: the same commit must give the same APK, apart from the signature.
 
 ## A signed build on your computer
 

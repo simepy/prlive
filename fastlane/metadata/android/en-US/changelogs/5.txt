@@ -1,0 +1,1 @@
+New: use your own P+R Live server, under Settings › Server. It provides Lyon's live counts, the data for Madrid, Prague and Switzerland, and the transit lines.

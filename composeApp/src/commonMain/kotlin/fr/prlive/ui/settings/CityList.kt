@@ -47,9 +47,9 @@ private const val CONTACT_EMAIL = "prlive@nextmiracle.eu"
 /** An available city with its name and its country's name in the current language. */
 class CityChoice(val city: City, val name: String, val country: String)
 
-/** Available cities with their names in the current language. */
+/** Cities available with the server at [serverUrl], with their names in the current language. */
 @Composable
-fun cityChoices(): List<CityChoice> = City.available.map { city ->
+fun cityChoices(serverUrl: String): List<CityChoice> = City.available(serverUrl).map { city ->
     CityChoice(city, stringResource(city.nameRes), stringResource(city.country.nameRes))
 }
 

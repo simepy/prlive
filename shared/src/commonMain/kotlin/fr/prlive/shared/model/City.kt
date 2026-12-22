@@ -1,6 +1,5 @@
 package fr.prlive.shared.model
 
-import fr.prlive.shared.ServerConfig
 
 /**
  * A city whose Park-and-Ride car parks the app can show, or a Swiss canton for the SBB P+Rail car parks.
@@ -51,13 +50,14 @@ enum class City(
     Zurich("ch-zh", Country.Switzerland, SBB, needsServer = true, canton = "ZH"),
     ;
 
-    val isAvailable: Boolean get() = !needsServer || ServerConfig.URL.isNotEmpty()
+    /** Whether the app can show this city with the server at [serverUrl] (empty when there is none). */
+    fun isAvailable(serverUrl: String): Boolean = !needsServer || serverUrl.isNotEmpty()
 
     companion object {
         fun fromId(id: String?): City? = entries.firstOrNull { it.id == id }
 
-        /** Cities this build can show. */
-        val available: List<City> get() = entries.filter { it.isAvailable }
+        /** Cities the app can show with the server at [serverUrl]. */
+        fun available(serverUrl: String): List<City> = entries.filter { it.isAvailable(serverUrl) }
     }
 }
 

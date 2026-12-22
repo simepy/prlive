@@ -15,3 +15,5 @@ DerivedData/
 *.hprof
 *.jks
 *.keystore
+*.apk
+*.idsig

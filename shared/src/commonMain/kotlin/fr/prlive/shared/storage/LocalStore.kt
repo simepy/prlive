@@ -1,5 +1,6 @@
 package fr.prlive.shared.storage
 
+import fr.prlive.shared.ServerConfig
 import fr.prlive.shared.geo.GeoPoint
 import fr.prlive.shared.model.City
 import fr.prlive.shared.model.ParkLines
@@ -9,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.Json
 
-/** Selected city, favorites, snapshots and last known location, shared by the app and its widgets. */
+/** Selected city, favorites, server address, snapshots and last known location, shared by the app and its widgets. */
 class LocalStore(private val store: KeyValueStore) {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -23,6 +24,14 @@ class LocalStore(private val store: KeyValueStore) {
 
     /** Favorite car park ids of the selected city. */
     val favorites: StateFlow<Set<String>> = _favorites.asStateFlow()
+
+    private val _customServerUrl = MutableStateFlow(store.getString(KEY_SERVER_URL))
+
+    /** Server address chosen by the user; null for the build's default. */
+    val customServerUrl: StateFlow<String?> = _customServerUrl.asStateFlow()
+
+    /** Server address in use, read from storage each time so widgets follow the app; empty when there is none. */
+    val serverUrl: String get() = store.getString(KEY_SERVER_URL) ?: ServerConfig.URL
 
     private val _changes = MutableStateFlow(0)
 
@@ -47,6 +56,14 @@ class LocalStore(private val store: KeyValueStore) {
         val updated = _favorites.value.let { if (id in it) it - id else it + id }
         store.putString(favoritesKey(city), updated.joinToString(SEPARATOR))
         _favorites.value = updated
+        _changes.value++
+    }
+
+    /** Saves [url] as the server address; null goes back to the build's default. */
+    fun setCustomServerUrl(url: String?) {
+        store.putString(KEY_SERVER_URL, url)
+        _customServerUrl.value = url
+        reloadCity()
         _changes.value++
     }
 
@@ -79,7 +96,7 @@ class LocalStore(private val store: KeyValueStore) {
         get() = store.getString(KEY_LOCATION_PROMPT) == "1"
         set(value) = store.putString(KEY_LOCATION_PROMPT, if (value) "1" else null)
 
-    private fun readCity(): City? = City.fromId(store.getString(KEY_CITY))?.takeIf { it.isAvailable }
+    private fun readCity(): City? = City.fromId(store.getString(KEY_CITY))?.takeIf { it.isAvailable(serverUrl) }
 
     private fun readFavorites(city: City?): Set<String> {
         if (city == null) return emptySet()
@@ -100,6 +117,7 @@ class LocalStore(private val store: KeyValueStore) {
         const val KEY_FAVORITES = "favorites"
         const val KEY_SNAPSHOT = "snapshot"
         const val KEY_LOCATION = "last_location"
+        const val KEY_SERVER_URL = "server_url"
         const val SEPARATOR = ","
     }
 }

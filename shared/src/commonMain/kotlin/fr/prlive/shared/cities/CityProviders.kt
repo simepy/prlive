@@ -7,7 +7,7 @@ import fr.prlive.shared.model.ParkRelay
 import io.ktor.client.HttpClient
 
 /** The provider of each city and of its transit lines. Sources that need credentials, and the lines, go through the server at [serverUrl]. */
-internal class CityProviders(private val client: HttpClient, serverUrl: String) {
+internal class CityProviders(private val client: HttpClient, val serverUrl: String) {
 
     private val server = serverUrl.takeIf { it.isNotEmpty() }?.let { ServerApi(client, it) }
 

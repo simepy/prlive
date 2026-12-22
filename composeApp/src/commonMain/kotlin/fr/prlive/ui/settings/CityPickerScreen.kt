@@ -28,10 +28,10 @@ import fr.prlive.ui.resources.choose_city_body
 import fr.prlive.ui.resources.choose_city_title
 import org.jetbrains.compose.resources.stringResource
 
-/** Shown on first launch, before any city is selected. */
+/** Shown on first launch, before any city is selected; lists the cities available with the server at [serverUrl]. */
 @Composable
-fun CityPickerScreen(onSelect: (City) -> Unit) {
-    val choices = cityChoices()
+fun CityPickerScreen(serverUrl: String, onSelect: (City) -> Unit) {
+    val choices = cityChoices(serverUrl)
     var query by rememberSaveable { mutableStateOf("") }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         LazyColumn(
