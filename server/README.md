@@ -29,7 +29,7 @@ All are free. They are personal: keep them in `.env` or your host's secret setti
   2. Log out, then set a separate data-platform password at <https://data.grandlyon.com/portail/fr/mot-de-passe-oublie>.
   3. Use that username and data-platform password as `GRANDLYON_USERNAME` and `GRANDLYON_PASSWORD`.
 
-  The real-time data is published under the Licence Mobilités.
+  The real-time data is published under the [Licence Mobilités](https://data.grandlyon.com/portail/fr/assets/licences/Licence_mobilit%C3%A9s_V_02_2021.pdf). `/v1/lyon/parks` links to it in its `Link` header, as the licence requires when passing the data on.
 - **Madrid (EMT MobilityLabs)**
   1. Register at <https://mobilitylabs.emtmadrid.es> and confirm your email. Your account email and password (`EMT_EMAIL`, `EMT_PASSWORD`) are enough: 25,000 calls a day, far more than the server needs.
   2. For a higher quota, register the app there to get its `X-ClientId` and `passKey` (`EMT_CLIENT_ID`, `EMT_PASS_KEY`). EMT asks for the app's store link and reviews the request first.

@@ -32,6 +32,8 @@ import fr.prlive.ui.resources.back
 import fr.prlive.ui.resources.settings
 import fr.prlive.ui.resources.settings_about
 import fr.prlive.ui.resources.settings_city
+import fr.prlive.ui.resources.settings_data_licence
+import fr.prlive.ui.resources.settings_data_licence_notice
 import fr.prlive.ui.resources.settings_data_source
 import fr.prlive.ui.resources.settings_server
 import fr.prlive.ui.resources.settings_source_code
@@ -58,21 +60,19 @@ fun SettingsScreen(
         }
         item(key = "about_header") { SectionTitle(stringResource(Res.string.settings_about)) }
         item(key = "data_source") {
-            ListItem(
-                headlineContent = { Text(stringResource(Res.string.settings_data_source)) },
-                supportingContent = { Text(city.dataSource) },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            )
+            InfoRow(stringResource(Res.string.settings_data_source), city.dataSource, city.licence?.datasetUrl)
+        }
+        city.licence?.let { licence ->
+            item(key = "data_licence") {
+                InfoRow(
+                    stringResource(Res.string.settings_data_licence),
+                    stringResource(Res.string.settings_data_licence_notice, licence.dataset, licence.name),
+                    licence.url,
+                )
+            }
         }
         item(key = "source_code") {
-            val uriHandler = LocalUriHandler.current
-            ListItem(
-                headlineContent = { Text(stringResource(Res.string.settings_source_code)) },
-                supportingContent = { Text(REPO_URL.removePrefix("https://")) },
-                trailingContent = { Icon(AppIcons.OpenInNew, contentDescription = null) },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                modifier = Modifier.clickable { uriHandler.openUri(REPO_URL) },
-            )
+            InfoRow(stringResource(Res.string.settings_source_code), REPO_URL.removePrefix("https://"), REPO_URL)
         }
         item(key = "unofficial") {
             Text(
@@ -126,6 +126,19 @@ private fun PageLink(title: String, value: String, onClick: () -> Unit) {
         trailingContent = { Icon(AppIcons.ChevronRight, contentDescription = null) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(onClick = onClick),
+    )
+}
+
+/** A row titled [title] showing [value], opening the web page at [url] on click when there is one. */
+@Composable
+private fun InfoRow(title: String, value: String, url: String?) {
+    val uriHandler = LocalUriHandler.current
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = { Text(value) },
+        trailingContent = url?.let { { Icon(AppIcons.OpenInNew, contentDescription = null) } },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = if (url != null) Modifier.clickable { uriHandler.openUri(url) } else Modifier,
     )
 }
 

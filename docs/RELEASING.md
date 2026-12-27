@@ -75,9 +75,9 @@ To submit the app the first time:
    Binaries: https://github.com/simepy/prlive/releases/download/v%v/prlive-%v.apk
 
    Builds:
-     - versionName: 1.2.0
-       versionCode: 5
-       commit: <full commit hash of v1.2.0>
+     - versionName: 1.2.1
+       versionCode: 6
+       commit: <full commit hash of v1.2.1>
        subdir: androidApp
        gradle:
          - yes
@@ -88,8 +88,8 @@ To submit the app the first time:
 
    AutoUpdateMode: Version
    UpdateCheckMode: Tags
-   CurrentVersion: 1.2.0
-   CurrentVersionCode: 5
+   CurrentVersion: 1.2.1
+   CurrentVersionCode: 6
    ```
 
 3. Check it with `fdroid lint fr.prlive.app` and `fdroid rewritemeta fr.prlive.app`, or let the fork's GitLab pipeline run.

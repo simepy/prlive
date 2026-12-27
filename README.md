@@ -31,7 +31,7 @@ Data belongs to its publishers and is used under their licences. Sources marked 
 |---|---|---|
 | Bordeaux | Bordeaux Métropole open data, dataset `st_park_p` (P+R tariff only) | Licence Ouverte |
 | Grenoble | Métromobilité API (`findType/json?types=parking`, `dyn/parking/json`) | ODbL |
-| Lyon | data.grandlyon.com WFS: P+R `tcl_sytral.tclparcrelaisst`; live counts `tclparcrelaistr` (*server*) | Licence Ouverte; Licence Mobilités for live counts |
+| Lyon | data.grandlyon.com WFS: P+R `tcl_sytral.tclparcrelaisst`; live counts `tclparcrelaistr` (*server*) | Licence Ouverte; [Licence Mobilités](https://data.grandlyon.com/portail/fr/assets/licences/Licence_mobilit%C3%A9s_V_02_2021.pdf) for [live counts](https://www.data.gouv.fr/datasets/parcs-relais-du-reseau-transports-en-commun-lyonnais-disponibilites-temps-reel) |
 | Nantes | Nantes Métropole open data, dataset `244400404_parcs-relais-nantes-metropole-disponibilites` | ODbL |
 | Rennes | STAR open data, dataset `tco-parcsrelais-star-etat-tr` | ODbL |
 | Strasbourg | Strasbourg open data, datasets `parkings` and `occupation-parkings-temps-reel` | Licence Ouverte |

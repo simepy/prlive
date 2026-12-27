@@ -62,6 +62,8 @@
     <string name="server_dialog_reset">Par défaut</string>
     <string name="settings_about">À propos</string>
     <string name="settings_data_source">Source des données</string>
+    <string name="settings_data_licence">Licence des données</string>
+    <string name="settings_data_licence_notice">Contient des informations de « %1$s », mises à disposition sous cette licence : %2$s.</string>
     <string name="settings_source_code">Code source</string>
     <string name="settings_unofficial">P+R Live est une application non officielle. Les données en temps réel viennent du portail open data de chaque ville et peuvent être en retard ou manquantes.</string>
     <string name="choose_city_title">Choisissez votre ville</string>

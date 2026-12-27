@@ -64,6 +64,7 @@ test('Lyon is fetched with basic auth and cached for a minute', async () => {
   try {
     const before = upstream.calls['/geoserver/sytral/ows'] ?? 0;
     const first = await fetch(`${app.url}/v1/lyon/parks`);
+    assert.match(first.headers.get('link'), /^<https:\/\/data\.grandlyon\.com\/.+\.pdf>; rel="license"$/);
     assert.equal(first.status, 200);
     assert.equal((await first.json()).features[0].properties.id, 'VAI1');
     await fetch(`${app.url}/v1/lyon/parks`);

@@ -23,6 +23,11 @@ const PROVIDERS = {
   switzerland: 'opentransportdata.swiss',
 };
 
+/** Licences that must be linked from the data they cover. */
+const LICENCES = {
+  lyon: 'https://data.grandlyon.com/portail/fr/assets/licences/Licence_mobilit%C3%A9s_V_02_2021.pdf',
+};
+
 /** Path -> data source, loader and cache ages. */
 const ROUTES = {
   '/v1/lyon/parks': { source: 'lyon', load: 'lyonParks', ttlMs: MINUTE, staleMs: 15 * MINUTE },
@@ -99,7 +104,8 @@ export function createApp(config, { fetchImpl = fetch, now = () => Date.now(), l
       const age = now() - entry.fetchedAt;
       if (age >= route.ttlMs) log.info(`${label}: ${provider} failed, served its answer from ${duration(age)} ago`);
       const maxAge = Math.max(0, Math.round((route.ttlMs - age) / 1000));
-      send(200, entry.body, { 'Cache-Control': `public, max-age=${maxAge}` });
+      const licence = LICENCES[route.source];
+      send(200, entry.body, { 'Cache-Control': `public, max-age=${maxAge}`, ...(licence && { Link: `<${licence}>; rel="license"` }) });
     } catch (error) {
       log.error(`${label}: ${provider} failed after ${duration(now() - started)} (${error.message})`);
       send(502, JSON.stringify({ error: 'upstream unavailable' }));
