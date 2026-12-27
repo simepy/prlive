@@ -1,4 +1,5 @@
 [![CI](https://github.com/simepy/prlive/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/simepy/prlive/actions/workflows/ci.yml)
+[![Docker Hub](https://img.shields.io/docker/v/simepy/prlive-server?sort=semver&logo=docker&label=server%20image)](https://hub.docker.com/r/simepy/prlive-server)
 # P+R Live
 
 Live free spaces in Park & Ride (P+R) car parks, for Android and iOS.
